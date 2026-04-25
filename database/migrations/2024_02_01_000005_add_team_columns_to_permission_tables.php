@@ -22,13 +22,24 @@ return new class extends Migration
             });
         }
 
+        // Spatie's published migration creates the pivots with a composite
+        // primary key that includes `team_id` as NOT NULL. Our SaaS layer
+        // assigns roles to platform staff with `team_id = NULL` (no tenant),
+        // so the pivots have to allow NULL. We rebuild the primary keys with
+        // a synthetic id to keep team_id nullable.
         if (Schema::hasColumn('model_has_roles', 'team_id')) {
+            \DB::statement('ALTER TABLE model_has_roles DROP PRIMARY KEY');
+            \DB::statement('ALTER TABLE model_has_roles MODIFY team_id BIGINT UNSIGNED NULL');
+            \DB::statement('ALTER TABLE model_has_roles ADD PRIMARY KEY (role_id, model_id, model_type)');
             Schema::table('model_has_roles', function (Blueprint $table) {
                 $table->index('team_id', 'mhr_team_idx');
             });
         }
 
         if (Schema::hasColumn('model_has_permissions', 'team_id')) {
+            \DB::statement('ALTER TABLE model_has_permissions DROP PRIMARY KEY');
+            \DB::statement('ALTER TABLE model_has_permissions MODIFY team_id BIGINT UNSIGNED NULL');
+            \DB::statement('ALTER TABLE model_has_permissions ADD PRIMARY KEY (permission_id, model_id, model_type)');
             Schema::table('model_has_permissions', function (Blueprint $table) {
                 $table->index('team_id', 'mhp_team_idx');
             });
