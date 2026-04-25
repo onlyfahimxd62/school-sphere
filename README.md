@@ -1,66 +1,200 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# School Sphere Ecosystem
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Multi-tenant SaaS ERP + Education Operating System for schools and
+colleges in Bangladesh. One platform, unlimited campuses, isolated
+tenants.
 
-## About Laravel
+> **Status**: Phase-15 ready (architecture + schema + RBAC + auth + API
+> + payments + queue + UI scaffold + cPanel/VPS deployment runbook).
+> Concrete CRUD screens for each module are scaffolded as wired-up
+> placeholders ready for sequential implementation.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## What's inside
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Layer            | Stack                                                    |
+| ---------------- | -------------------------------------------------------- |
+| Backend          | **Laravel 10 LTS**, PHP 8.2                              |
+| Database         | **MySQL 8.0** / MariaDB 10.6, single shared DB + tenant_id |
+| Frontend         | Blade + Livewire 3 + Alpine.js + Tailwind 3              |
+| Mobile           | Flutter 3.24+ (Dart 3.5+) with Sanctum                   |
+| Queue/Cache      | Database driver (cPanel-friendly), pluggable Redis on VPS |
+| Auth             | Sessions + Sanctum + 2FA (TOTP + recovery codes)         |
+| RBAC             | spatie/permission, **435** permissions, **22** built-in tenant roles + **4** SaaS roles |
+| Audit            | spatie/activitylog (per-tenant log channel)              |
+| i18n             | বাংলা + English (Asia/Dhaka)                              |
+| Payments         | bKash + Nagad + Rocket + SSLCommerz + Stripe             |
+| SMS              | SSL Wireless + BulkSMSBD (pluggable)                     |
 
-## Learning Laravel
+### Schema
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**234 MySQL tables** across **27 modules**:
+admission, academic, attendance, exam, fees, payroll, library,
+hostel, transport, inventory, communication, LMS, front desk,
+wellbeing, documents, reporting, …
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+See [`docs/PHASE-05-database.md`](docs/PHASE-05-database.md) for the
+full ER catalog and naming conventions.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Architecture docs
 
-## Laravel Sponsors
+- [`docs/PHASE-01-product-analysis.md`](docs/PHASE-01-product-analysis.md) — vision, stakeholders, NFRs
+- [`docs/PHASE-02-modules.md`](docs/PHASE-02-modules.md) — 31 bounded contexts, ~150 entities
+- [`docs/PHASE-03-rbac-matrix.md`](docs/PHASE-03-rbac-matrix.md) — full permission catalog
+- [`docs/PHASE-04-page-tree.md`](docs/PHASE-04-page-tree.md) — every named route
+- [`docs/PHASE-05-database.md`](docs/PHASE-05-database.md) — schema spec
+- [`docs/PHASE-12-deployment.md`](docs/PHASE-12-deployment.md) — cPanel + VPS runbook
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## 1. Local Setup
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### Prerequisites
 
-## Contributing
+- PHP 8.2 with extensions: `bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, mysqli, openssl, pdo_mysql, tokenizer, xml, zip`
+- Composer 2.6+
+- MySQL 8 / MariaDB 10.6
+- Node 18+ (only for asset builds)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Install
 
-## Code of Conduct
+```bash
+git clone <your-fork-url> school-sphere
+cd school-sphere
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+cp .env.example .env
 
-## Security Vulnerabilities
+composer install
+php artisan key:generate
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Create the database (cPanel: use the MySQL Databases UI).
+mysql -u root -p -e "CREATE DATABASE school_sphere CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p -e "CREATE USER 'school'@'%' IDENTIFIED BY 'school'; GRANT ALL ON school_sphere.* TO 'school'@'%'; FLUSH PRIVILEGES;"
 
-## License
+php artisan migrate --seed
+php artisan storage:link
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Frontend (optional but recommended)
+npm install && npm run build
+```
+
+### Run
+
+```bash
+php artisan serve --host=schoolsphere.test --port=8000
+```
+
+Add `127.0.0.1 schoolsphere.test demo.schoolsphere.test` to `/etc/hosts`
+so subdomain-based tenant resolution works locally.
+
+### Demo logins
+
+| Surface             | URL                                       | Email                              | Password   |
+| ------------------- | ----------------------------------------- | ---------------------------------- | ---------- |
+| SaaS super-admin    | `http://schoolsphere.test:8000/saas/dashboard` | `admin@schoolsphere.test`          | `password` |
+| Tenant owner (demo) | `http://demo.schoolsphere.test:8000/dashboard` | `owner@demo.schoolsphere.test`     | `password` |
+
+---
+
+## 2. Useful Artisan Commands
+
+```bash
+php artisan migrate:fresh --seed   # rebuild DB with demo tenant
+php artisan route:list             # 130+ named routes
+php artisan tinker                 # REPL
+php artisan queue:work             # queue worker (use schedule:run on cPanel)
+php artisan schedule:run           # one-shot cron tick
+php artisan storage:link
+php artisan optimize               # config + route + view cache
+```
+
+---
+
+## 3. Deployment
+
+The full cPanel deployment runbook lives at
+[`docs/PHASE-12-deployment.md`](docs/PHASE-12-deployment.md). Headlines:
+
+- App lives in `/home/<cpuser>/school-sphere/` (NOT under `public_html`).
+- `public_html/index.php` shims `require '../school-sphere/public/index.php'`.
+- Single cron entry every minute drives the queue + scheduler:
+  ```
+  * * * * * cd /home/<cpuser>/school-sphere && /usr/local/bin/php82 artisan schedule:run >> storage/logs/cron.log 2>&1
+  ```
+- Wildcard SSL: AutoSSL or Let's Encrypt for `*.schoolsphere.example.com`.
+
+VPS section covers Nginx + PHP-FPM + systemd queue workers and Redis
+swap-in.
+
+---
+
+## 4. Module Map
+
+| # | Module          | Routes prefix         | Key tables                                   |
+| - | --------------- | --------------------- | -------------------------------------------- |
+| 1 | Tenancy         | `/saas/*`             | `tenants`, `plans`, `subscriptions`          |
+| 2 | Identity        | `/login`, `/2fa`      | `users`, `roles`, `permissions`              |
+| 3 | Org             | `/org/*`              | `branches`, `academic_years`, `terms`        |
+| 4 | Academic        | `/academic/*`         | `classes`, `sections`, `subjects`            |
+| 5 | Students        | `/students/*`         | `students`, `parents`, `student_parent_links`|
+| 6 | Admissions      | `/admissions/*`       | `applications`, `interviews`, `enrollments`  |
+| 7 | HR              | `/hr/*`               | `employees`, `contracts`, `qualifications`   |
+| 8 | Payroll         | `/payroll/*`          | `payslips`, `salary_structures`              |
+| 9 | Attendance      | `/attendance/*`       | `student_attendance`, `staff_attendance`     |
+|10 | Timetable       | `/timetable/*`        | `routines`, `routine_entries`, `time_slots`  |
+|11 | Exams           | `/exams/*`            | `exams`, `marks`, `transcripts`              |
+|12 | Fees            | `/fees/*`             | `fee_bills`, `fee_payments`, `scholarships`  |
+|13 | Accounts        | `/accounts/*`         | `chart_of_accounts`, `vouchers`, `budgets`   |
+|14 | Library         | `/library/*`          | `books`, `book_issues`                       |
+|15 | Hostel          | `/hostel/*`           | `hostels`, `rooms`, `mess_attendance`        |
+|16 | Transport       | `/transport/*`        | `vehicles`, `transport_routes`               |
+|17 | Inventory       | `/inventory/*`        | `items`, `grns`, `assets`                    |
+|18 | Communication   | `/communication/*`    | `templates`, `broadcasts`, `sms_logs`        |
+|19 | Notices         | `/notices/*`          | `notices`, `events`                          |
+|20 | LMS             | `/lms/*`              | `courses`, `lessons`, `quizzes`              |
+|21 | Front Desk      | `/frontdesk/*`        | `visitors`, `complaints`, `postals`          |
+|22 | Wellbeing       | `/wellbeing/*`        | `medical_records`, `counseling`              |
+|23 | Documents       | `/documents/*`        | `doc_folders`, `doc_files`                   |
+|24 | Reports         | `/reports/*`          | (live queries; no tables)                    |
+|25 | Mobile API      | `/api/v1/*`           | `personal_access_tokens`, `user_devices`     |
+|26 | Payments        | `/api/v1/webhooks/*`  | `fee_payments`, `gateway_logs`               |
+|27 | Settings        | `/settings/*`         | `tenant_settings`, `app_versions`            |
+
+---
+
+## 5. ZIP Assembly
+
+To produce a zip you can ship via cPanel File Manager:
+
+```bash
+cd /home/ubuntu
+# Optional: clear caches before zipping
+( cd school-sphere && php artisan optimize:clear && rm -rf node_modules vendor public/build )
+
+zip -r school-sphere-$(date +%Y%m%d).zip school-sphere \
+  -x 'school-sphere/storage/logs/*' \
+  -x 'school-sphere/storage/framework/cache/data/*' \
+  -x 'school-sphere/storage/framework/sessions/*' \
+  -x 'school-sphere/storage/framework/views/*' \
+  -x 'school-sphere/.env' \
+  -x 'school-sphere/.git/*' \
+  -x 'school-sphere/node_modules/*' \
+  -x 'school-sphere/vendor/*'
+```
+
+After uploading + unzipping on cPanel:
+
+1. Run `composer install --no-dev --optimize-autoloader`.
+2. `cp .env.example .env` and edit `DB_*`, `MAIL_*`, gateway secrets.
+3. `php artisan key:generate --force`.
+4. `php artisan migrate --force --seed`.
+5. `php artisan storage:link`.
+6. `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
+7. Add the cron entry from §3.
+
+---
+
+## 6. License
+
+Proprietary — © 2026 School Sphere Ecosystem. All rights reserved.
